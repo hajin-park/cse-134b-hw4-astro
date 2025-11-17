@@ -1,125 +1,249 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Gallery from '../components/Gallery.astro';
 import { catImages, getRandomCats } from '../utils/catImages';
 
-const featuredCats = getRandomCats(6);
+const randomCat = getRandomCats(1)[0];
 ---
 
-<BaseLayout title="Cat Gallery - Home" description="Welcome to our beautiful cat gallery featuring adorable feline friends">
-  <div class="hero">
-    <h1>🐱 Welcome to the Cat Gallery</h1>
-    <p class="hero-description">
-      Discover a curated collection of adorable cat photos. Each image captures the unique personality
-      and charm of our feline friends. Browse through our gallery and enjoy the cuteness!
-    </p>
-  </div>
+<BaseLayout title="Cat Gallery - Home" description="A simple cat gallery built with Astro">
+  <article class="home-container">
+    <h1>Random Cat Image</h1>
 
-  <section class="featured">
-    <h2>Featured Cats</h2>
-    <p>Here are some of our favorite cat photos to brighten your day:</p>
-    <Gallery images={featuredCats} />
-    <div class="cta">
-      <a href="/gallery/" class="button">View Full Gallery ({catImages.length} photos)</a>
-    </div>
-  </section>
+    <figure class="cat-display">
+      <picture id="cat-picture">
+        <source
+          type="image/webp"
+          srcset={`${randomCat} 1x, ${randomCat} 2x`}
+          sizes="(max-width: 768px) 90vw, 600px"
+        />
+        <img
+          id="cat-image"
+          src={randomCat}
+          alt="Random cat photo"
+          width="600"
+          height="600"
+        />
+      </picture>
+    </figure>
 
-  <section class="about-preview">
-    <h2>About This Gallery</h2>
-    <p>
-      This gallery is built with Astro, a modern static site generator that delivers
-      lightning-fast performance with minimal JavaScript. The site features:
-    </p>
-    <ul>
-      <li>🎨 Beautiful, responsive design with CSS Grid</li>
-      <li>🌓 Dark mode support with theme persistence</li>
-      <li>⚡ Optimized image loading for fast performance</li>
-      <li>♿ Accessible navigation and semantic HTML</li>
-    </ul>
-    <a href="/about/" class="button secondary">Learn More</a>
-  </section>
+    <nav class="actions">
+      <button id="shuffle-btn">Shuffle</button>
+      <a href="/gallery/" class="button">View Full Gallery</a>
+    </nav>
+  </article>
 </BaseLayout>
 
-<style>
-  .hero {
-    text-align: center;
-    padding: var(--spacing-xl) 0;
-    margin-bottom: var(--spacing-lg);
+<script>
+  // Pass catImages from Astro to client-side
+  const allCatImages = [
+    '/cats/IMG_2470.jpeg',
+    '/cats/IMG_2491.jpeg',
+    '/cats/IMG_3648.JPG',
+    '/cats/IMG_3649.JPG',
+    '/cats/IMG_3653.JPG',
+    '/cats/IMG_3682.jpeg',
+    '/cats/IMG_3711.jpeg',
+    '/cats/IMG_3731.jpeg',
+    '/cats/IMG_3752.jpeg',
+    '/cats/IMG_3757.jpeg',
+    '/cats/IMG_3764.jpeg',
+    '/cats/IMG_3800.jpeg',
+    '/cats/IMG_3845.jpeg',
+    '/cats/IMG_3864.jpeg',
+    '/cats/IMG_3903.jpeg',
+    '/cats/IMG_3907.jpeg',
+    '/cats/IMG_3987.jpeg',
+    '/cats/IMG_4010.jpeg',
+    '/cats/IMG_4024.jpeg',
+    '/cats/IMG_4033.jpeg',
+    '/cats/IMG_4548.jpeg',
+    '/cats/IMG_4549.jpeg',
+    '/cats/IMG_4741.jpeg',
+    '/cats/IMG_4746.jpeg',
+    '/cats/IMG_4900.jpeg',
+    '/cats/IMG_5510.JPG',
+    '/cats/IMG_5532.JPG',
+    '/cats/IMG_5584.JPG',
+    '/cats/IMG_5602.JPG',
+    '/cats/IMG_5650.jpg',
+    '/cats/IMG_5654.JPG',
+    '/cats/IMG_5665.JPG',
+    '/cats/IMG_5681.JPG',
+    '/cats/IMG_5694.JPG',
+    '/cats/IMG_5761.JPG',
+    '/cats/IMG_5764.JPG',
+    '/cats/IMG_5828.jpeg',
+    '/cats/IMG_5843.jpeg',
+    '/cats/IMG_5846.jpeg',
+    '/cats/IMG_5865.JPG',
+    '/cats/IMG_5897.jpeg',
+    '/cats/IMG_5992.jpeg',
+    '/cats/IMG_6012.jpeg',
+    '/cats/IMG_7962.JPG',
+    '/cats/IMG_9205.jpeg',
+    '/cats/IMG_9247.jpeg',
+    '/cats/IMG_9278.jpeg',
+    '/cats/IMG_9984.jpeg',
+    '/cats/lp_image.jpeg',
+    '/cats/lp_image_1.jpeg',
+  ];
+
+  function setupShuffle() {
+    const shuffleBtn = document.getElementById('shuffle-btn');
+    const catImage = document.getElementById('cat-image');
+    const catPicture = document.getElementById('cat-picture');
+
+    if (!shuffleBtn || !catImage) return;
+
+    let currentCat = catImage.src;
+
+    function getRandomCat() {
+      let newCat;
+      let attempts = 0;
+      do {
+        newCat = allCatImages[Math.floor(Math.random() * allCatImages.length)];
+        attempts++;
+      } while (currentCat.includes(newCat) && attempts < 10);
+      return newCat;
+    }
+
+    shuffleBtn.addEventListener('click', () => {
+      const newCat = getRandomCat();
+
+      // Update the image src
+      catImage.src = newCat;
+      catImage.srcset = '';
+
+      // Update the source element if it exists
+      const sourceElement = catPicture?.querySelector('source');
+      if (sourceElement) {
+        sourceElement.srcset = `${newCat} 1x, ${newCat} 2x`;
+      }
+
+      // Force reload
+      catImage.style.opacity = '0';
+      setTimeout(() => {
+        catImage.style.opacity = '1';
+      }, 50);
+
+      currentCat = newCat;
+    });
   }
 
-  .hero h1 {
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    margin-bottom: var(--spacing-md);
+  // Run on initial load
+  setupShuffle();
+
+  // Re-run after view transitions
+  document.addEventListener('astro:after-swap', setupShuffle);
+</script>
+
+<style>
+  .home-container {
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 0.5rem 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100vh - 200px);
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
     color: var(--primary);
   }
 
-  .hero-description {
-    font-size: 1.25rem;
-    max-width: 800px;
+  .cat-display {
+    margin: 0 0 1rem 0;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cat-display picture {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .cat-display img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
     margin: 0 auto;
-    color: var(--text);
-    opacity: 0.9;
+    transition: opacity 0.15s ease;
   }
 
-  .featured, .about-preview {
-    margin-bottom: var(--spacing-xl);
+  .actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
   }
 
-  .featured h2, .about-preview h2 {
-    font-size: 2rem;
-    margin-bottom: var(--spacing-sm);
-    color: var(--secondary);
-  }
-
-  .cta {
-    text-align: center;
-    margin-top: var(--spacing-lg);
-  }
-
+  #shuffle-btn,
   .button {
-    display: inline-block;
-    padding: var(--spacing-sm) var(--spacing-lg);
+    padding: 0.5rem 1rem;
     background-color: var(--primary);
     color: var(--background);
-    border-radius: var(--radius-md);
-    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
     text-decoration: none;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    font-size: 0.875rem;
+    font-family: var(--font-primary);
   }
 
+  #shuffle-btn:hover,
   .button:hover {
     background-color: var(--secondary);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-  }
-
-  .button.secondary {
-    background-color: var(--accent);
-  }
-
-  .button.secondary:hover {
-    background-color: var(--secondary);
-  }
-
-  .about-preview ul {
-    list-style: none;
-    padding: 0;
-    margin: var(--spacing-md) 0;
-  }
-
-  .about-preview li {
-    padding: var(--spacing-xs) 0;
-    font-size: 1.1rem;
   }
 
   @media (max-width: 768px) {
-    .hero h1 {
-      font-size: 2rem;
+    .home-container {
+      padding: 0.25rem 0;
     }
 
-    .hero-description {
-      font-size: 1rem;
+    h1 {
+      font-size: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .cat-display picture {
+      max-width: 300px;
+    }
+
+    .actions {
+      gap: 0.5rem;
+    }
+
+    #shuffle-btn,
+    .button {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.75rem;
+    }
+  }
+
+  @media (max-height: 700px) {
+    .home-container {
+      min-height: auto;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .cat-display {
+      margin-bottom: 0.5rem;
+    }
+
+    .cat-display picture {
+      max-width: 300px;
     }
   }
 </style>

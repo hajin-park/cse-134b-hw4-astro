@@ -4,18 +4,17 @@ const currentPath = Astro.url.pathname;
 const navItems = [
   { href: '/', label: 'Home' },
   { href: '/gallery/', label: 'Gallery' },
-  { href: '/about/', label: 'About' },
 ];
 ---
 
 <nav>
-  <div class="nav-container">
-    <a href="/" class="logo">🐱 Cat Gallery</a>
+  <header class="nav-container">
+    <a href="/" class="logo">Cat Gallery</a>
     <ul class="nav-links">
       {navItems.map(({ href, label }) => (
         <li>
-          <a 
-            href={href} 
+          <a
+            href={href}
             class:list={['nav-link', { active: currentPath === href || (href !== '/' && currentPath.startsWith(href)) }]}
           >
             {label}
@@ -23,78 +22,73 @@ const navItems = [
         </li>
       ))}
     </ul>
-  </div>
+  </header>
 </nav>
 
 <style>
   nav {
     background-color: var(--primary-foreground);
-    border-bottom: 2px solid var(--primary);
+    border-bottom: 1px solid var(--primary);
     position: sticky;
     top: 0;
     z-index: 100;
-    backdrop-filter: blur(10px);
   }
 
   .nav-container {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: var(--spacing-sm) var(--page-padding-width);
+    padding: 1rem var(--page-padding-width);
     max-width: 1400px;
     margin: 0 auto;
   }
 
   .logo {
-    font-size: 1.5rem;
-    font-weight: 700;
+    font-size: 1.25rem;
+    font-weight: 600;
     color: var(--text);
     text-decoration: none;
-    transition: transform 0.2s ease;
   }
 
   .logo:hover {
-    transform: scale(1.05);
+    color: var(--primary);
   }
 
   .nav-links {
     display: flex;
-    gap: var(--spacing-md);
+    gap: 1.5rem;
     list-style: none;
   }
 
   .nav-link {
     color: var(--text);
     text-decoration: none;
-    padding: var(--spacing-xs) var(--spacing-sm);
-    border-radius: var(--radius-sm);
-    transition: all 0.2s ease;
+    padding: 0.25rem 0.5rem;
     font-weight: 500;
   }
 
   .nav-link:hover {
-    background-color: var(--primary);
-    color: var(--background);
+    color: var(--primary);
   }
 
   .nav-link.active {
-    background-color: var(--secondary);
-    color: var(--background);
+    color: var(--secondary);
+    border-bottom: 2px solid var(--secondary);
   }
 
   @media (max-width: 768px) {
     .nav-container {
       flex-direction: column;
-      gap: var(--spacing-sm);
-      padding: var(--spacing-sm);
+      gap: 0.75rem;
+      padding: 0.75rem;
     }
 
     .nav-links {
-      gap: var(--spacing-sm);
+      gap: 1rem;
     }
 
     .logo {
-      font-size: 1.25rem;
+      font-size: 1.125rem;
     }
   }
 </style>

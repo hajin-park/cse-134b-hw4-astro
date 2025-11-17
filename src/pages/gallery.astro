@@ -4,73 +4,72 @@ import Gallery from '../components/Gallery.astro';
 import { catImages } from '../utils/catImages';
 ---
 
-<BaseLayout 
-  title="Cat Gallery - All Photos" 
-  description="Browse our complete collection of adorable cat photos"
+<BaseLayout
+  title="Cat Gallery - All Photos"
+  description="Browse our complete collection of cat photos"
 >
-  <div class="gallery-header">
-    <h1>🐱 Complete Cat Gallery</h1>
-    <p class="subtitle">
-      Explore all {catImages.length} photos in our collection. Each image showcases the unique 
-      personality and charm of our feline friends.
-    </p>
-  </div>
+  <article class="gallery-container">
+    <header class="gallery-header">
+      <h1>My Three Cats</h1>
+      <p class="subtitle">
+        Current gallery size: {catImages.length}
+      </p>
+    </header>
 
-  <Gallery images={catImages} />
+    <Gallery images={catImages} />
 
-  <div class="gallery-footer">
-    <p>Enjoying the gallery? <a href="/">Return to home</a> or <a href="/about/">learn more about this project</a>.</p>
-  </div>
+    <footer class="gallery-footer">
+      <p><a href="/">Return to home</a></p>
+    </footer>
+  </article>
 </BaseLayout>
 
 <style>
+  .gallery-container {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
   .gallery-header {
     text-align: center;
-    margin-bottom: var(--spacing-xl);
+    margin-bottom: 2rem;
   }
 
   .gallery-header h1 {
-    font-size: clamp(2rem, 5vw, 3rem);
+    font-size: 2rem;
     color: var(--primary);
-    margin-bottom: var(--spacing-sm);
+    margin-bottom: 0.5rem;
   }
 
   .subtitle {
-    font-size: 1.2rem;
-    max-width: 700px;
-    margin: 0 auto;
+    font-size: 1rem;
     color: var(--text);
-    opacity: 0.9;
+    opacity: 0.8;
   }
 
   .gallery-footer {
     text-align: center;
-    margin-top: var(--spacing-xl);
-    padding: var(--spacing-lg) 0;
-    border-top: 2px solid var(--primary-foreground);
+    margin-top: 2rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--primary-foreground);
   }
 
   .gallery-footer p {
-    font-size: 1.1rem;
+    margin: 0;
   }
 
   .gallery-footer a {
     color: var(--primary);
-    text-decoration: underline;
-    font-weight: 600;
+    text-decoration: none;
   }
 
   .gallery-footer a:hover {
-    color: var(--secondary);
+    text-decoration: underline;
   }
 
   @media (max-width: 768px) {
     .gallery-header h1 {
-      font-size: 1.75rem;
-    }
-
-    .subtitle {
-      font-size: 1rem;
+      font-size: 1.5rem;
     }
   }
 </style>

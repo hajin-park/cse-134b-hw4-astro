@@ -3,6 +3,7 @@ import { ViewTransitions } from 'astro:transitions';
 import Navigation from '../components/Navigation.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import ThemeCustomizer from '../components/ThemeCustomizer.astro';
+import Footer from '../components/Footer.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -29,6 +30,7 @@ const { title, description = "A beautiful cat gallery built with Astro" } = Astr
     <main>
       <slot />
     </main>
+    <Footer />
     <ThemeToggle />
     <ThemeCustomizer />
     
@@ -52,8 +54,8 @@ const { title, description = "A beautiful cat gallery built with Astro" } = Astr
 
 <style>
   main {
-    padding: var(--spacing-lg) var(--page-padding-width);
-    min-height: calc(100vh - 80px);
+    padding: 0.75rem var(--page-padding-width);
+    min-height: calc(100vh - 150px);
   }
 </style>
 

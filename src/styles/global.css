@@ -38,18 +38,6 @@
   --font-primary: "Lora", serif;
   --page-padding-height: 2%;
   --page-padding-width: 10%;
-  
-  /* Additional spacing */
-  --spacing-xs: 0.5rem;
-  --spacing-sm: 1rem;
-  --spacing-md: 1.5rem;
-  --spacing-lg: 2rem;
-  --spacing-xl: 3rem;
-  
-  /* Border radius */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 1rem;
 }
 
 /* Dark theme override */
