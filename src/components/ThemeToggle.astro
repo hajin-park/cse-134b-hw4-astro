@@ -1,0 +1,105 @@
+---
+// Theme toggle button component
+---
+
+<button id="theme-toggle" aria-label="Toggle theme">
+  <span class="icon sun">☀️</span>
+  <span class="icon moon">🌙</span>
+</button>
+
+<script>
+  function setupThemeToggle() {
+    const themeToggle = document.getElementById('theme-toggle');
+    if (!themeToggle) return;
+
+    function updateThemeIcon() {
+      const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      const sunIcon = themeToggle.querySelector('.sun');
+      const moonIcon = themeToggle.querySelector('.moon');
+      
+      if (currentTheme === 'dark') {
+        sunIcon?.classList.add('active');
+        moonIcon?.classList.remove('active');
+        themeToggle.setAttribute('aria-label', 'Switch to light mode');
+      } else {
+        sunIcon?.classList.remove('active');
+        moonIcon?.classList.add('active');
+        themeToggle.setAttribute('aria-label', 'Switch to dark mode');
+      }
+    }
+
+    function toggleTheme() {
+      const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      updateThemeIcon();
+    }
+
+    themeToggle.addEventListener('click', toggleTheme);
+    updateThemeIcon();
+  }
+
+  // Run on initial load
+  setupThemeToggle();
+
+  // Run after view transitions
+  document.addEventListener('astro:after-swap', setupThemeToggle);
+</script>
+
+<style>
+  #theme-toggle {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    border: 2px solid var(--primary);
+    background-color: var(--primary-foreground);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  #theme-toggle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  #theme-toggle:active {
+    transform: scale(0.95);
+  }
+
+  .icon {
+    font-size: 1.5rem;
+    position: absolute;
+    transition: all 0.3s ease;
+    opacity: 0;
+    transform: rotate(180deg) scale(0);
+  }
+
+  .icon.active {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  @media (max-width: 768px) {
+    #theme-toggle {
+      width: 3rem;
+      height: 3rem;
+      bottom: 1.5rem;
+      right: 1.5rem;
+    }
+
+    .icon {
+      font-size: 1.25rem;
+    }
+  }
+</style>
+

@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Gallery from '../components/Gallery.astro';
+import { catImages, getRandomCats } from '../utils/catImages';
+
+const featuredCats = getRandomCats(6);
+---
+
+<BaseLayout title="Cat Gallery - Home" description="Welcome to our beautiful cat gallery featuring adorable feline friends">
+  <div class="hero">
+    <h1>🐱 Welcome to the Cat Gallery</h1>
+    <p class="hero-description">
+      Discover a curated collection of adorable cat photos. Each image captures the unique personality
+      and charm of our feline friends. Browse through our gallery and enjoy the cuteness!
+    </p>
+  </div>
+
+  <section class="featured">
+    <h2>Featured Cats</h2>
+    <p>Here are some of our favorite cat photos to brighten your day:</p>
+    <Gallery images={featuredCats} />
+    <div class="cta">
+      <a href="/gallery/" class="button">View Full Gallery ({catImages.length} photos)</a>
+    </div>
+  </section>
+
+  <section class="about-preview">
+    <h2>About This Gallery</h2>
+    <p>
+      This gallery is built with Astro, a modern static site generator that delivers
+      lightning-fast performance with minimal JavaScript. The site features:
+    </p>
+    <ul>
+      <li>🎨 Beautiful, responsive design with CSS Grid</li>
+      <li>🌓 Dark mode support with theme persistence</li>
+      <li>⚡ Optimized image loading for fast performance</li>
+      <li>♿ Accessible navigation and semantic HTML</li>
+    </ul>
+    <a href="/about/" class="button secondary">Learn More</a>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    text-align: center;
+    padding: var(--spacing-xl) 0;
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    margin-bottom: var(--spacing-md);
+    color: var(--primary);
+  }
+
+  .hero-description {
+    font-size: 1.25rem;
+    max-width: 800px;
+    margin: 0 auto;
+    color: var(--text);
+    opacity: 0.9;
+  }
+
+  .featured, .about-preview {
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .featured h2, .about-preview h2 {
+    font-size: 2rem;
+    margin-bottom: var(--spacing-sm);
+    color: var(--secondary);
+  }
+
+  .cta {
+    text-align: center;
+    margin-top: var(--spacing-lg);
+  }
+
+  .button {
+    display: inline-block;
+    padding: var(--spacing-sm) var(--spacing-lg);
+    background-color: var(--primary);
+    color: var(--background);
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .button:hover {
+    background-color: var(--secondary);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .button.secondary {
+    background-color: var(--accent);
+  }
+
+  .button.secondary:hover {
+    background-color: var(--secondary);
+  }
+
+  .about-preview ul {
+    list-style: none;
+    padding: 0;
+    margin: var(--spacing-md) 0;
+  }
+
+  .about-preview li {
+    padding: var(--spacing-xs) 0;
+    font-size: 1.1rem;
+  }
+
+  @media (max-width: 768px) {
+    .hero h1 {
+      font-size: 2rem;
+    }
+
+    .hero-description {
+      font-size: 1rem;
+    }
+  }
+</style>

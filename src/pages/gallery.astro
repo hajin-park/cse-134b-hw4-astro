@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Gallery from '../components/Gallery.astro';
+import { catImages } from '../utils/catImages';
+---
+
+<BaseLayout 
+  title="Cat Gallery - All Photos" 
+  description="Browse our complete collection of adorable cat photos"
+>
+  <div class="gallery-header">
+    <h1>🐱 Complete Cat Gallery</h1>
+    <p class="subtitle">
+      Explore all {catImages.length} photos in our collection. Each image showcases the unique 
+      personality and charm of our feline friends.
+    </p>
+  </div>
+
+  <Gallery images={catImages} />
+
+  <div class="gallery-footer">
+    <p>Enjoying the gallery? <a href="/">Return to home</a> or <a href="/about/">learn more about this project</a>.</p>
+  </div>
+</BaseLayout>
+
+<style>
+  .gallery-header {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .gallery-header h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: var(--primary);
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .subtitle {
+    font-size: 1.2rem;
+    max-width: 700px;
+    margin: 0 auto;
+    color: var(--text);
+    opacity: 0.9;
+  }
+
+  .gallery-footer {
+    text-align: center;
+    margin-top: var(--spacing-xl);
+    padding: var(--spacing-lg) 0;
+    border-top: 2px solid var(--primary-foreground);
+  }
+
+  .gallery-footer p {
+    font-size: 1.1rem;
+  }
+
+  .gallery-footer a {
+    color: var(--primary);
+    text-decoration: underline;
+    font-weight: 600;
+  }
+
+  .gallery-footer a:hover {
+    color: var(--secondary);
+  }
+
+  @media (max-width: 768px) {
+    .gallery-header h1 {
+      font-size: 1.75rem;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+    }
+  }
+</style>
+

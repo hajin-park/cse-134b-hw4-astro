@@ -1,0 +1,317 @@
+---
+// Theme customizer component for extra credit
+---
+
+<button id="theme-customizer-toggle" aria-label="Customize theme colors">
+  🎨
+</button>
+
+<div id="theme-customizer-panel" class="customizer-panel">
+  <div class="panel-header">
+    <h3>Customize Theme</h3>
+    <button id="close-customizer" aria-label="Close customizer">✕</button>
+  </div>
+  
+  <div class="panel-content">
+    <div class="preset-themes">
+      <h4>Preset Themes</h4>
+      <div class="preset-buttons">
+        <button class="preset-btn" data-preset="default">Default</button>
+        <button class="preset-btn" data-preset="ocean">Ocean</button>
+        <button class="preset-btn" data-preset="sunset">Sunset</button>
+        <button class="preset-btn" data-preset="forest">Forest</button>
+        <button class="preset-btn" data-preset="lavender">Lavender</button>
+      </div>
+    </div>
+
+    <div class="custom-colors">
+      <h4>Custom Colors</h4>
+      <div class="color-picker">
+        <label for="primary-color">Primary Color</label>
+        <input type="color" id="primary-color" value="#8dbfb8" />
+      </div>
+      <div class="color-picker">
+        <label for="secondary-color">Secondary Color</label>
+        <input type="color" id="secondary-color" value="#d9b3d9" />
+      </div>
+      <div class="color-picker">
+        <label for="accent-color">Accent Color</label>
+        <input type="color" id="accent-color" value="#d9cc99" />
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="apply-custom" class="action-btn">Apply Custom</button>
+      <button id="reset-theme" class="action-btn secondary">Reset to Default</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const presets = {
+    default: { primary: '#8dbfb8', secondary: '#d9b3d9', accent: '#d9cc99' },
+    ocean: { primary: '#4a90a4', secondary: '#5eb3d6', accent: '#87ceeb' },
+    sunset: { primary: '#ff6b6b', secondary: '#ffa07a', accent: '#ffd700' },
+    forest: { primary: '#6b8e23', secondary: '#8fbc8f', accent: '#9acd32' },
+    lavender: { primary: '#9370db', secondary: '#dda0dd', accent: '#e6e6fa' },
+  };
+
+  function setupThemeCustomizer() {
+    const toggle = document.getElementById('theme-customizer-toggle');
+    const panel = document.getElementById('theme-customizer-panel');
+    const closeBtn = document.getElementById('close-customizer');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+    const applyBtn = document.getElementById('apply-custom');
+    const resetBtn = document.getElementById('reset-theme');
+    const primaryInput = document.getElementById('primary-color') as HTMLInputElement;
+    const secondaryInput = document.getElementById('secondary-color') as HTMLInputElement;
+    const accentInput = document.getElementById('accent-color') as HTMLInputElement;
+
+    if (!toggle || !panel) return;
+
+    // Load saved custom colors
+    const savedColors = localStorage.getItem('customColors');
+    if (savedColors) {
+      const colors = JSON.parse(savedColors);
+      applyColors(colors);
+      if (primaryInput) primaryInput.value = colors.primary;
+      if (secondaryInput) secondaryInput.value = colors.secondary;
+      if (accentInput) accentInput.value = colors.accent;
+    }
+
+    toggle?.addEventListener('click', () => {
+      panel?.classList.toggle('open');
+    });
+
+    closeBtn?.addEventListener('click', () => {
+      panel?.classList.remove('open');
+    });
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const preset = btn.getAttribute('data-preset') as keyof typeof presets;
+        const colors = presets[preset];
+        applyColors(colors);
+        localStorage.setItem('customColors', JSON.stringify(colors));
+        if (primaryInput) primaryInput.value = colors.primary;
+        if (secondaryInput) secondaryInput.value = colors.secondary;
+        if (accentInput) accentInput.value = colors.accent;
+      });
+    });
+
+    applyBtn?.addEventListener('click', () => {
+      const colors = {
+        primary: primaryInput?.value || '#8dbfb8',
+        secondary: secondaryInput?.value || '#d9b3d9',
+        accent: accentInput?.value || '#d9cc99',
+      };
+      applyColors(colors);
+      localStorage.setItem('customColors', JSON.stringify(colors));
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      const colors = presets.default;
+      applyColors(colors);
+      localStorage.removeItem('customColors');
+      if (primaryInput) primaryInput.value = colors.primary;
+      if (secondaryInput) secondaryInput.value = colors.secondary;
+      if (accentInput) accentInput.value = colors.accent;
+    });
+
+    function applyColors(colors: { primary: string; secondary: string; accent: string }) {
+      const root = document.documentElement;
+      root.style.setProperty('--primary-light', colors.primary);
+      root.style.setProperty('--secondary-light', colors.secondary);
+      root.style.setProperty('--accent-light', colors.accent);
+      
+      // Adjust dark mode colors (slightly darker versions)
+      root.style.setProperty('--primary-dark', adjustBrightness(colors.primary, -20));
+      root.style.setProperty('--secondary-dark', adjustBrightness(colors.secondary, -20));
+      root.style.setProperty('--accent-dark', adjustBrightness(colors.accent, -20));
+    }
+
+    function adjustBrightness(hex: string, percent: number): string {
+      const num = parseInt(hex.replace('#', ''), 16);
+      const amt = Math.round(2.55 * percent);
+      const R = (num >> 16) + amt;
+      const G = (num >> 8 & 0x00FF) + amt;
+      const B = (num & 0x0000FF) + amt;
+      return '#' + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
+        (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
+        (B < 255 ? B < 1 ? 0 : B : 255))
+        .toString(16).slice(1);
+    }
+  }
+
+  setupThemeCustomizer();
+  document.addEventListener('astro:after-swap', setupThemeCustomizer);
+</script>
+
+<style>
+  #theme-customizer-toggle {
+    position: fixed;
+    bottom: 6rem;
+    right: 2rem;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    border: 2px solid var(--secondary);
+    background-color: var(--secondary-foreground);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    transition: all 0.3s ease;
+    z-index: 999;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  #theme-customizer-toggle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .customizer-panel {
+    position: fixed;
+    top: 0;
+    right: -400px;
+    width: 400px;
+    height: 100vh;
+    background-color: var(--background);
+    border-left: 2px solid var(--primary);
+    box-shadow: -4px 0 12px rgba(0, 0, 0, 0.2);
+    transition: right 0.3s ease;
+    z-index: 1001;
+    overflow-y: auto;
+  }
+
+  .customizer-panel.open {
+    right: 0;
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-md);
+    border-bottom: 2px solid var(--primary-foreground);
+    background-color: var(--primary-foreground);
+  }
+
+  .panel-header h3 {
+    margin: 0;
+    color: var(--primary);
+  }
+
+  #close-customizer {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--text);
+    padding: 0.5rem;
+    transition: transform 0.2s ease;
+  }
+
+  #close-customizer:hover {
+    transform: scale(1.2);
+  }
+
+  .panel-content {
+    padding: var(--spacing-md);
+  }
+
+  .preset-themes, .custom-colors {
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .panel-content h4 {
+    color: var(--secondary);
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .preset-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-sm);
+  }
+
+  .preset-btn {
+    padding: var(--spacing-sm);
+    border: 2px solid var(--primary);
+    background-color: var(--primary-foreground);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+
+  .preset-btn:hover {
+    background-color: var(--primary);
+    color: var(--background);
+    transform: translateY(-2px);
+  }
+
+  .color-picker {
+    margin-bottom: var(--spacing-md);
+  }
+
+  .color-picker label {
+    display: block;
+    margin-bottom: var(--spacing-xs);
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .color-picker input[type="color"] {
+    width: 100%;
+    height: 3rem;
+    border: 2px solid var(--primary);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+
+  .action-btn {
+    padding: var(--spacing-sm);
+    border: none;
+    background-color: var(--primary);
+    color: var(--background);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+
+  .action-btn:hover {
+    background-color: var(--secondary);
+    transform: translateY(-2px);
+  }
+
+  .action-btn.secondary {
+    background-color: var(--accent);
+  }
+
+  @media (max-width: 768px) {
+    #theme-customizer-toggle {
+      bottom: 5rem;
+      right: 1.5rem;
+      width: 3rem;
+      height: 3rem;
+      font-size: 1.25rem;
+    }
+
+    .customizer-panel {
+      width: 100%;
+      right: -100%;
+    }
+  }
+</style>
+
